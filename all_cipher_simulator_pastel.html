@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>All Cipher Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,400&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff8dc;--bg2:#fff3b0;--card:#fffdf2;--card2:#fff7c7;--gold:#facc15;--gold2:#eab308;--gold3:#a16207;
+  --ink:#1f1700;--muted:#6f5b12;--soft:#fef9c3;--green:#bbf7d0;--blue:#bfdbfe;--peach:#fed7aa;--rose:#fecdd3;
+  --shadow:0 18px 45px rgba(161,98,7,.18);--line:rgba(234,179,8,.42);--r:24px;
+}
+body{min-height:100vh;background:radial-gradient(circle at top left,#fff7b7 0,#fff8dc 34%,#fffdf2 70%);font-family:Inter,system-ui,sans-serif;color:var(--ink);padding:22px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(161,98,7,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(161,98,7,.04) 1px,transparent 1px);background-size:34px 34px;pointer-events:none}
+.app{max-width:1200px;margin:auto;position:relative}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-bottom:18px}
+.panel{background:rgba(255,253,242,.78);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.intro{padding:28px;position:relative;overflow:hidden}
+.badge{display:inline-flex;gap:8px;align-items:center;background:#fff7c7;border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-family:'DM Mono',monospace;font-size:12px;color:var(--gold3);margin-bottom:14px}
+h1{font-family:Fraunces,serif;font-size:clamp(34px,5vw,62px);line-height:.92;letter-spacing:-2px;margin-bottom:12px}
+.sub{max-width:690px;color:var(--muted);font-size:15px;line-height:1.7}
+.seal{position:absolute;right:24px;bottom:24px;width:88px;height:88px;border-radius:50%;background:conic-gradient(from 180deg,var(--gold),#fff2a0,var(--gold2),var(--gold));display:grid;place-items:center;border:2px solid var(--gold2);box-shadow:0 12px 25px rgba(234,179,8,.25);font-family:Fraunces,serif;font-size:34px}
+.status{padding:22px;display:grid;align-content:space-between;gap:16px}
+.stat-title{font-family:'DM Mono',monospace;font-size:12px;color:var(--gold3);text-transform:uppercase;letter-spacing:1.5px}
+.meter{height:12px;background:#fff7c7;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.meter span{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--gold),var(--peach));border-radius:99px;animation:pulse 2.4s infinite alternate}
+@keyframes pulse{to{width:92%}}
+.alphabet{font-family:'DM Mono',monospace;font-size:13px;line-height:2;word-spacing:8px;color:#3b2a00;background:#fffbe6;border:1px dashed var(--line);border-radius:16px;padding:12px;overflow:hidden}
+.main{display:grid;grid-template-columns:280px 1fr;gap:18px}.sidebar{padding:16px;height:max-content;position:sticky;top:16px}.side-title{font-family:Fraunces,serif;font-size:22px;margin:4px 8px 14px}.tabs{display:grid;gap:9px}.tab{border:1px solid var(--line);background:#fffbe6;border-radius:17px;padding:13px 14px;text-align:left;cursor:pointer;font-weight:800;color:#3a2b00;transition:.18s;display:flex;justify-content:space-between;align-items:center}.tab small{display:block;font-weight:500;color:var(--muted);margin-top:3px}.tab:hover{transform:translateY(-2px);box-shadow:0 10px 18px rgba(234,179,8,.12)}.tab.active{background:linear-gradient(135deg,var(--gold),#fff2a4);border-color:var(--gold2)}
+.work{padding:18px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.cipher-name{font-family:Fraunces,serif;font-size:32px}.tag{font-family:'DM Mono',monospace;font-size:11px;background:#fff4b8;border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--gold3)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.box{background:#fffdf2;border:1px solid var(--line);border-radius:20px;padding:14px}.label{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1.4px;font-size:11px;color:var(--gold3);margin-bottom:8px}textarea{width:100%;min-height:210px;border:none;outline:none;resize:vertical;background:#fffaf0;border-radius:14px;padding:14px;font-family:'DM Mono',monospace;font-size:14px;line-height:1.7;color:var(--ink);border:1px solid rgba(234,179,8,.25)}textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(250,204,21,.18)}
+.output{min-height:210px;background:#fff7c7;border:1px solid rgba(234,179,8,.3);border-radius:14px;padding:14px;font-family:'DM Mono',monospace;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;position:relative}.placeholder{color:#92780a;font-style:italic}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.field{background:#fffbe6;border:1px solid var(--line);border-radius:18px;padding:12px}.field input,.field select{width:100%;margin-top:7px;border:1px solid rgba(234,179,8,.4);background:#fffdf2;border-radius:12px;padding:10px;font-family:'DM Mono',monospace;color:var(--ink);outline:none}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.btn{border:none;border-radius:999px;padding:12px 18px;font-weight:900;cursor:pointer;transition:.15s;font-family:Inter,sans-serif}.btn:hover{transform:translateY(-2px)}.primary{background:var(--gold);color:#1c1400}.secondary{background:#fff2a8;border:1px solid var(--line);color:#3d2c00}.danger{background:#ffe0b2;color:#5c2800;border:1px solid #fdba74}.copy{position:absolute;right:12px;top:12px;background:var(--gold);border:none;border-radius:10px;padding:6px 10px;font-family:'DM Mono',monospace;cursor:pointer}
+.crack{margin-top:16px;background:linear-gradient(135deg,#fffdf2,#fff4b8);border:1px solid var(--line);border-radius:22px;padding:16px;display:none}.crack.show{display:block}.crack-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;max-height:330px;overflow:auto}.result{background:#fffdf2;border:1px solid rgba(234,179,8,.35);border-radius:14px;padding:10px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;line-height:1.5}.result:hover{background:#fef3c7}.result b{color:#92400e}.learn{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.learn-card{background:#fffbe6;border:1px solid var(--line);border-radius:18px;padding:13px}.learn-card h3{font-size:14px;margin-bottom:5px}.learn-card p{font-size:12px;color:var(--muted);line-height:1.55}.shake{animation:shake .36s}@keyframes shake{25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+@media(max-width:900px){.hero,.main,.grid{grid-template-columns:1fr}.sidebar{position:static}.controls,.learn{grid-template-columns:1fr}.seal{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="hero">
+    <div class="panel intro">
+      <div class="badge">✦ Classical Cryptography Lab</div>
+      <h1>All Cipher Simulator</h1>
+      <p class="sub">Encode, decode, compare, and crack beginner-friendly classical ciphers in one place. Made for cyber students who want a pretty tool that still feels practical.</p>
+      <div class="seal">∑</div>
+    </div>
+    <div class="panel status">
+      <div>
+        <div class="stat-title">Cipher engine status</div>
+        <div class="meter"><span></span></div>
+      </div>
+      <div class="alphabet" id="alphabetLine"></div>
+    </div>
+  </section>
+
+  <section class="main">
+    <aside class="panel sidebar">
+      <div class="side-title">Cipher Types</div>
+      <div class="tabs" id="tabs"></div>
+    </aside>
+
+    <main class="panel work">
+      <div class="topbar">
+        <div>
+          <div class="cipher-name" id="cipherName">Caesar Cipher</div>
+          <div class="sub" id="cipherDesc"></div>
+        </div>
+        <div class="tag" id="cipherTag">shift based</div>
+      </div>
+
+      <div class="grid">
+        <div class="box">
+          <div class="label">Input message</div>
+          <textarea id="input" placeholder="Type your secret message here..."></textarea>
+        </div>
+        <div class="box">
+          <div class="label">Output result</div>
+          <div class="output" id="output"><span class="placeholder">Your encoded or decoded text will appear here...</span><button class="copy" onclick="copyOut()">copy</button></div>
+        </div>
+      </div>
+
+      <div class="controls" id="controls"></div>
+
+      <div class="actions">
+        <button class="btn primary" onclick="processText('enc')">Encode →</button>
+        <button class="btn secondary" onclick="processText('dec')">← Decode</button>
+        <button class="btn danger" onclick="crackCipher()">Crack / Analyze</button>
+        <button class="btn secondary" onclick="swapText()">Swap output to input</button>
+        <button class="btn secondary" onclick="clearAll()">Clear</button>
+      </div>
+
+      <section class="crack" id="crackBox">
+        <div class="crack-head">
+          <div>
+            <div class="label">Breakable results</div>
+            <p class="sub" id="crackHint">Try all possible keys and click any result to use it.</p>
+          </div>
+          <button class="btn secondary" onclick="document.getElementById('crackBox').classList.remove('show')">hide</button>
+        </div>
+        <div class="results" id="results"></div>
+      </section>
+
+      <section class="learn">
+        <div class="learn-card"><h3>Encode</h3><p>Turns readable plain text into cipher text using the selected rule and key.</p></div>
+        <div class="learn-card"><h3>Decode</h3><p>Reverses the cipher when the key is known.</p></div>
+        <div class="learn-card"><h3>Crack</h3><p>Tests possible keys for simple ciphers like Caesar, ROT13, Atbash, and Rail Fence.</p></div>
+      </section>
+    </main>
+  </section>
+</div>
+
+<script>
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const ciphers={
+ caesar:{name:'Caesar Cipher',tag:'shift based',desc:'Shifts every alphabet letter by a fixed number. Easy to crack by trying 26 shifts.',controls:[['shift','Shift','number','3']],enc:(t)=>shift(t,num('shift')),dec:(t)=>shift(t,-num('shift')),crack:caesarCrack},
+ rot13:{name:'ROT-13 Cipher',tag:'self inverse',desc:'A Caesar cipher with shift 13. Encoding and decoding are the same operation.',controls:[],enc:(t)=>shift(t,13),dec:(t)=>shift(t,13),crack:()=>[['ROT-13',shift(val(),13)] ]},
+ atbash:{name:'Atbash Cipher',tag:'mirror alphabet',desc:'Maps A to Z, B to Y, C to X. No key needed.',controls:[],enc:atbash,dec:atbash,crack:()=>[['Atbash mirror',atbash(val())]]},
+ vigenere:{name:'Vigenère Cipher',tag:'keyword based',desc:'Uses a repeating keyword to shift letters. Stronger than Caesar for beginners.',controls:[['key','Keyword','text','LEMON']],enc:(t)=>vig(t,key(),1),dec:(t)=>vig(t,key(),-1),crack:()=>[['Need keyword','Vigenère is not easily cracked without keyword analysis. Try decoding with a guessed keyword.']]},
+ affine:{name:'Affine Cipher',tag:'math based',desc:'Uses formula E(x) = (a×x + b) mod 26. a must be coprime with 26.',controls:[['a','A value','number','5'],['b','B value','number','8']],enc:(t)=>affine(t,num('a'),num('b'),1),dec:(t)=>affine(t,num('a'),num('b'),-1),crack:affineCrack},
+ substitution:{name:'Substitution Cipher',tag:'custom alphabet',desc:'Replaces each letter using a 26-letter substitution alphabet.',controls:[['subkey','Substitution alphabet','text','QWERTYUIOPASDFGHJKLZXCVBNM']],enc:(t)=>sub(t,false),dec:(t)=>sub(t,true),crack:()=>[['Frequency clue',freq(val())]]},
+ rail:{name:'Rail Fence Cipher',tag:'transposition',desc:'Writes letters in a zig-zag rail pattern and reads row by row.',controls:[['rails','Rails','number','3']],enc:(t)=>railEnc(t,num('rails')),dec:(t)=>railDec(t,num('rails')),crack:railCrack},
+ reverse:{name:'Reverse Cipher',tag:'simple reverse',desc:'Reverses the message. Very simple but useful for learning.',controls:[],enc:(t)=>[...t].reverse().join(''),dec:(t)=>[...t].reverse().join(''),crack:()=>[['Reverse', [...val()].reverse().join('')]]},
+ binary:{name:'Binary Encoder',tag:'text to binary',desc:'Converts text into 8-bit binary and back.',controls:[],enc:(t)=>[...t].map(ch=>ch.charCodeAt(0).toString(2).padStart(8,'0')).join(' '),dec:(t)=>t.trim().split(/\s+/).map(b=>String.fromCharCode(parseInt(b,2))).join(''),crack:()=>[['Binary decode attempt',ciphers.binary.dec(val())]]},
+ base64:{name:'Base64 Encoder',tag:'encoding not encryption',desc:'Encodes text into Base64. This is not real encryption, but used often in data handling.',controls:[],enc:(t)=>btoa(unescape(encodeURIComponent(t))),dec:(t)=>{try{return decodeURIComponent(escape(atob(t)))}catch{return 'Invalid Base64 text'}},crack:()=>[['Base64 decode attempt',ciphers.base64.dec(val())]]}
+};
+let current='caesar';
+function init(){document.getElementById('alphabetLine').textContent=A.split('').join('  ');const tabs=document.getElementById('tabs');Object.entries(ciphers).forEach(([id,c])=>{const b=document.createElement('button');b.className='tab';b.id='tab-'+id;b.innerHTML=`<span>${c.name}<small>${c.tag}</small></span><span>›</span>`;b.onclick=()=>setCipher(id);tabs.appendChild(b)});setCipher('caesar')}
+function setCipher(id){current=id;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');const c=ciphers[id];document.getElementById('cipherName').textContent=c.name;document.getElementById('cipherDesc').textContent=c.desc;document.getElementById('cipherTag').textContent=c.tag;const box=document.getElementById('controls');box.innerHTML='';c.controls.forEach(([id,label,type,def])=>{const f=document.createElement('div');f.className='field';f.innerHTML=`<div class="label">${label}</div><input id="${id}" type="${type}" value="${def}">`;box.appendChild(f)});document.getElementById('crackBox').classList.remove('show')}
+function val(){return document.getElementById('input').value}function num(id){return parseInt(document.getElementById(id).value)||0}function key(){return (document.getElementById('key')?.value||'KEY').replace(/[^A-Za-z]/g,'').toUpperCase()||'KEY'}
+function setOut(txt){const out=document.getElementById('output');out.innerHTML='';const s=document.createElement('span');s.textContent=txt||'';if(!txt){s.className='placeholder';s.textContent='Your encoded or decoded text will appear here...'}out.appendChild(s);const b=document.createElement('button');b.className='copy';b.textContent='copy';b.onclick=copyOut;out.appendChild(b)}
+function processText(mode){if(!val().trim()){shake();return}try{setOut(ciphers[current][mode](val()))}catch(e){setOut('Error: '+e.message)}}
+function crackCipher(){if(!val().trim()){shake();return}const data=ciphers[current].crack();const r=document.getElementById('results');r.innerHTML='';data.forEach(([k,t])=>{const d=document.createElement('div');d.className='result';d.innerHTML=`<b>${k}</b><br>${escapeHtml(t)}`;d.onclick=()=>setOut(t);r.appendChild(d)});document.getElementById('crackBox').classList.add('show')}
+function shift(t,n){return t.split('').map(ch=>{const u=ch.toUpperCase(),i=A.indexOf(u);if(i<0)return ch;const r=A[(i+n+2600)%26];return ch===u?r:r.toLowerCase()}).join('')}
+function caesarCrack(){return Array.from({length:26},(_,i)=>['Shift -'+i,shift(val(),-i)])}
+function atbash(t){return t.split('').map(ch=>{const u=ch.toUpperCase(),i=A.indexOf(u);if(i<0)return ch;const r=A[25-i];return ch===u?r:r.toLowerCase()}).join('')}
+function vig(t,k,dir){let j=0;return t.split('').map(ch=>{const u=ch.toUpperCase(),i=A.indexOf(u);if(i<0)return ch;const s=A.indexOf(k[j++%k.length])*dir;const r=A[(i+s+2600)%26];return ch===u?r:r.toLowerCase()}).join('')}
+function modInv(a,m){a=((a%m)+m)%m;for(let x=1;x<m;x++)if((a*x)%m===1)return x;throw new Error('A value must be coprime with 26. Try 1,3,5,7,9,11,15,17,19,21,23,25.')}
+function affine(t,a,b,dir){if(dir===-1){const inv=modInv(a,26);return t.split('').map(ch=>{const u=ch.toUpperCase(),i=A.indexOf(u);if(i<0)return ch;const r=A[(inv*(i-b)+2600)%26];return ch===u?r:r.toLowerCase()}).join('')}modInv(a,26);return t.split('').map(ch=>{const u=ch.toUpperCase(),i=A.indexOf(u);if(i<0)return ch;const r=A[(a*i+b)%26];return ch===u?r:r.toLowerCase()}).join('')}
+function affineCrack(){const good=[1,3,5,7,9,11,15,17,19,21,23,25],res=[];for(const a of good)for(let b=0;b<26;b++)res.push([`a=${a}, b=${b}`,affine(val(),a,b,-1)]);return res}
+function sub(t,decode){let k=(document.getElementById('subkey')?.value||'').toUpperCase().replace(/[^A-Z]/g,'');if(k.length!==26||new Set(k).size!==26)throw new Error('Substitution alphabet must contain 26 unique letters.');return t.split('').map(ch=>{const u=ch.toUpperCase(),i=(decode?k:A).indexOf(u);if(i<0)return ch;const r=(decode?A:k)[i];return ch===u?r:r.toLowerCase()}).join('')}
+function railEnc(t,rails){rails=Math.max(2,rails);let arr=Array.from({length:rails},()=>''),r=0,d=1;for(const ch of t){arr[r]+=ch;if(r===0)d=1;if(r===rails-1)d=-1;r+=d}return arr.join('')}
+function railDec(t,rails){rails=Math.max(2,rails);let pattern=[],r=0,d=1;for(let i=0;i<t.length;i++){pattern.push(r);if(r===0)d=1;if(r===rails-1)d=-1;r+=d}let counts=Array.from({length:rails},(_,i)=>pattern.filter(x=>x===i).length),rows=[],idx=0;for(const c of counts){rows.push(t.slice(idx,idx+c).split(''));idx+=c}return pattern.map(x=>rows[x].shift()).join('')}
+function railCrack(){return Array.from({length:9},(_,i)=>i+2).map(r=>[`Rails ${r}`,railDec(val(),r)])}
+function freq(t){const clean=t.toUpperCase().replace(/[^A-Z]/g,'');if(!clean)return 'No letters found.';const m={};for(const ch of clean)m[ch]=(m[ch]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: ${v}`).join('   ')}
+function copyOut(){const s=document.getElementById('output').querySelector('span');if(!s)return;navigator.clipboard.writeText(s.textContent||'');const b=document.querySelector('.copy');if(b){b.textContent='copied';setTimeout(()=>b.textContent='copy',1100)}}
+function swapText(){const s=document.getElementById('output').querySelector('span');if(s&&!s.classList.contains('placeholder'))document.getElementById('input').value=s.textContent}
+function clearAll(){document.getElementById('input').value='';setOut('');document.getElementById('crackBox').classList.remove('show')}
+function shake(){document.querySelector('.work').classList.add('shake');setTimeout(()=>document.querySelector('.work').classList.remove('shake'),400)}
+function escapeHtml(s){return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+init();
+</script>
+</body>
+</html>
